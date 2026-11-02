@@ -1,0 +1,45 @@
+# ==============================================================================
+# Gitignore for Self-Balancing Robot Workspace
+# ==============================================================================
+
+# Ignore all root files/directories by default (exclude other workspace labs)
+/*
+!.gitignore
+!README.md
+!xe_can_bang/
+!esp32_bridge/
+!dashboard/
+
+# ------------------------------------------------------------------------------
+# STM32 Firmware (xe_can_bang)
+# ------------------------------------------------------------------------------
+xe_can_bang/Debug/
+xe_can_bang/Release/
+xe_can_bang/build/
+xe_can_bang/.settings/language.settings.xml
+xe_can_bang/*.launch.log
+
+# ------------------------------------------------------------------------------
+# ESP32 Bridge (esp32_bridge)
+# ------------------------------------------------------------------------------
+esp32_bridge/build/
+esp32_bridge/sdkconfig.old
+esp32_bridge/dependencies.lock
+esp32_bridge/managed_components/
+
+# ------------------------------------------------------------------------------
+# Dashboard (Python)
+# ------------------------------------------------------------------------------
+dashboard/__pycache__/
+dashboard/logs/
+dashboard/*.py[cod]
+dashboard/*$py.class
+dashboard/.pytest_cache/
+
+# ------------------------------------------------------------------------------
+# General System & Editor
+# ------------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+*.swp
+*.bak

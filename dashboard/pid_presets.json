@@ -1,0 +1,8 @@
+{
+    "inner_kp": 8.0,
+    "inner_ki": 0.0,
+    "inner_kd": 0.26,
+    "zero_offset": 0.0,
+    "outer_kp": 0.0,
+    "outer_ki": 0.0
+}
