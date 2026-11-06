@@ -226,8 +226,8 @@ int main(void)
       HAL_UART_Transmit(&huart1, (uint8_t *)init_msg, (uint16_t)len, 100);
     }
 
-    /* Configure DLPF: 42Hz mode (5.9ms group delay) for optimal noise filtering */
-    (void)MPU9250_SetDLPF(&mpu9250, MPU9250_DLPF_42HZ);
+    /* Configure DLPF: 184Hz mode (Gyro delay 2.9ms, Accel delay 5.8ms) for low latency */
+    (void)MPU9250_SetDLPF(&mpu9250, MPU9250_DLPF_184HZ);
 
     /* Calibrate zero-rate Gyro Offset while stationary (300 samples ≈ 1.5s at 200Hz) */
     HAL_UART_Transmit(&huart1, (uint8_t *)"[MPU9250] Calibrating Gyro (Keep robot stationary)...\r\n", 56, 100);
@@ -373,7 +373,7 @@ static void MX_USART1_UART_Init(void)
 static void MX_I2C1_Init(void)
 {
   hi2c1.Instance = I2C1;
-  hi2c1.Init.ClockSpeed = 100000; /* Standard Mode 100kHz for maximum signal integrity & noise immunity */
+  hi2c1.Init.ClockSpeed = 400000; /* Fast Mode 400kHz: Reduces I2C read time from 1.6ms to 0.4ms */
   hi2c1.Init.DutyCycle = I2C_DUTYCYCLE_2;
   hi2c1.Init.OwnAddress1 = 0;
   hi2c1.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;

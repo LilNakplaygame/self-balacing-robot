@@ -71,11 +71,12 @@ extern "C" {
 #define BALANCE_MOTOR_DRIVER_MAX_TICKS  (1000.0f)
 
 /* Motor Speed & Acceleration Clamping & Soft Deadband Compensation */
-#define BALANCE_ANGLE_DEADZONE_DEG      (0.35f)         /* Vùng chết góc tĩnh quanh điểm mốc: ±0.35 độ (triệt tiêu giật lắc quanh 0) */
-#define BALANCE_DEADBAND_RAMP_DEG       (0.80f)         /* Ngưỡng góc bù 100% Deadband: 0.80 độ giúp bù mô-men đáp ứng sớm hơn */
-#define BALANCE_MOTOR_DEADBAND_TICKS    ((int16_t)250)  /* Mức bù Deadband tối đa: 250 ticks (25% PWM) giúp thắng dứt khoát ma sát L298N */
-#define BALANCE_MOTOR_CMD_MAX           ((int16_t)750)  /* Nâng trần công suất tối đa lên 75% (750/1000) đảm bảo đủ mô-men giật kéo */
-#define BALANCE_SLEW_RATE_MAX_TICKS     ((int16_t)90)   /* Gia tốc phản ứng 90 ticks / 5ms: Giảm trễ pha đảo chiều từ 157ms xuống ~60ms */
+#define BALANCE_ANGLE_DEADZONE_DEG      (0.0f)          /* Xóa bỏ vùng chết: Phản xạ kéo lại ngay khi góc lệch khỏi 0.0 độ */
+#define BALANCE_DEADBAND_RAMP_DEG       (0.20f)         /* Ngưỡng góc bù 100% Deadband: 0.20 độ giúp bơm đủ mô-men thắng ma sát tức thì */
+#define BALANCE_MOTOR_DEADBAND_TICKS    ((int16_t)220)  /* Mức bù Deadband: 220 ticks (22% PWM) thắng sụt áp 2V L298N & ma sát JGB37 */
+#define BALANCE_MOTOR_CMD_MAX           ((int16_t)850)  /* Nâng trần công suất tối đa lên 85% (850/1000) đảm bảo lực giật kéo mạnh */
+#define BALANCE_SLEW_RATE_ENABLE        (0U)            /* 0U: Bỏ bộ lọc dốc xung để phản xạ bước nhảy tức thì; 1U: Bật Slew Rate */
+#define BALANCE_SLEW_RATE_MAX_TICKS     ((int16_t)250)  /* Gia tốc tối đa nếu bật Slew Rate (250 ticks / 5ms) */
 #define BALANCE_PITCH_ZERO_OFFSET_DEG   (0.0f)          /* Điểm cân bằng cơ khí (Mechanical zero-point offset) */
 
 /* Exported Types ------------------------------------------------------------*/

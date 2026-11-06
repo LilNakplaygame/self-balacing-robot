@@ -318,8 +318,8 @@ MPU9250_Status_t MPU9250_Init(MPU9250_t *dev, I2C_HandleTypeDef *hi2c, uint8_t d
     return MPU9250_STATUS_ERROR;
   }
 
-  /* 4. Configure Digital Low Pass Filter (DLPF_CFG = 3 -> 42Hz Gyro BW, 44Hz Accel BW) */
-  if (MPU9250_WriteRegister(dev, MPU9250_REG_CONFIG, 0x03U) != HAL_OK)
+  /* 4. Configure Digital Low Pass Filter (DLPF_CFG = 1 -> 184Hz Gyro BW, 2.9ms group delay) */
+  if (MPU9250_WriteRegister(dev, MPU9250_REG_CONFIG, (uint8_t)MPU9250_DLPF_184HZ) != HAL_OK)
   {
     return MPU9250_STATUS_ERROR;
   }
@@ -344,8 +344,8 @@ MPU9250_Status_t MPU9250_Init(MPU9250_t *dev, I2C_HandleTypeDef *hi2c, uint8_t d
   }
   dev->accel_scale = 8192.0f;
 
-  /* 8. Configure Accel DLPF (ACCEL_CONFIG_2: A_DLPFCFG = 3 -> 41Hz BW) */
-  if (MPU9250_WriteRegister(dev, MPU9250_REG_ACCEL_CONFIG_2, 0x03U) != HAL_OK)
+  /* 8. Configure Accel DLPF (ACCEL_CONFIG_2: A_DLPFCFG = 1 -> 184Hz BW, 5.8ms group delay) */
+  if (MPU9250_WriteRegister(dev, MPU9250_REG_ACCEL_CONFIG_2, (uint8_t)MPU9250_DLPF_184HZ) != HAL_OK)
   {
     return MPU9250_STATUS_ERROR;
   }

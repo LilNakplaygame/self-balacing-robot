@@ -240,11 +240,10 @@ void BalanceController_Step(BalanceController_t *ctrl,
     {
         ctrl->state.outer_loop_divider = 0U;
 
-        /* Tính vận tốc trung bình 2 bánh. Vì tín hiệu Encoder đã được lọc sạch
-         * qua SimpleFOC LPF (25Hz / Tf ≈ 6.4ms) ở vòng 200Hz, ta tăng độ nhạy
-         * khâu trung bình trượt vòng ngoài (0.15/0.85) để triệt tiêu trễ pha, giúp xe phản xạ tức thì. */
-        float raw_avg_speed = 0.5f * (speed_left + speed_right);
-        ctrl->state.measured_speed = (0.15f * ctrl->state.measured_speed) + (0.85f * raw_avg_speed);
+        /* Tính vận tốc trung bình 2 bánh. Sử dụng trực tiếp tín hiệu đã lọc chuẩn
+         * qua SimpleFOC LPF (25Hz) từ module Encoder, loại bỏ hoàn toàn bộ lọc
+         * trung bình trượt thứ hai để triệt tiêu trễ pha. */
+        ctrl->state.measured_speed = 0.5f * (speed_left + speed_right);
 
         /* error_speed = measured_speed - target_speed */
         ctrl->state.error_speed = ctrl->state.measured_speed - ctrl->state.target_speed;
@@ -372,7 +371,8 @@ void BalanceController_Step(BalanceController_t *ctrl,
         /* In valid range */
     }
 
-    /* 7. Bộ giới hạn tốc độ biến thiên (Slew Rate Limiter - triệt tiêu giật cục cơ khí) */
+    /* 7. Bộ giới hạn tốc độ biến thiên (Slew Rate Limiter) */
+#if (defined(BALANCE_SLEW_RATE_ENABLE) && (BALANCE_SLEW_RATE_ENABLE == 1U))
     int16_t delta_l = target_cmd_left - ctrl->state.motor_cmd_left;
     if (delta_l > BALANCE_SLEW_RATE_MAX_TICKS)
     {
@@ -400,4 +400,9 @@ void BalanceController_Step(BalanceController_t *ctrl,
     {
         ctrl->state.motor_cmd_right = target_cmd_right;
     }
+#else
+    /* Bypass Slew Rate Limiter: Bơm xung tức thời (Step Response) để triệt tiêu 25ms trễ leo dốc */
+    ctrl->state.motor_cmd_left  = target_cmd_left;
+    ctrl->state.motor_cmd_right = target_cmd_right;
+#endif
 }
