@@ -22,7 +22,7 @@
   * 3. Motor Mixing & Fall-Down Cut-Off:
   *    - Left PWM  = base_pwm + turn_pwm.
   *    - Right PWM = base_pwm - turn_pwm.
-  *    - Emergency Stop: triggers when |pitch_angle| > 45.0 degrees.
+  *    - Emergency Stop: triggers when |pitch_angle| > 60.0 degrees.
   ******************************************************************************
   */
 
@@ -64,7 +64,7 @@ extern "C" {
 #define BALANCE_OUTER_INTEGRAL_MIN      (-500.0f)
 
 /* Safety Fall-Down Limits */
-#define BALANCE_FALL_LIMIT_DEG          (45.0f)    /* Cut-off when exceeding 45 degrees */
+#define BALANCE_FALL_LIMIT_DEG          (60.0f)    /* Cut-off when exceeding 60 degrees */
 #define BALANCE_REARM_LIMIT_DEG         (5.0f)     /* Auto re-arm when upright within 5 degrees */
 
 /* L298N Driver Scale Mapping ([-255, 255] -> [-1000, 1000]) */
@@ -74,7 +74,7 @@ extern "C" {
 #define BALANCE_ANGLE_DEADZONE_DEG      (0.0f)          /* Xóa bỏ vùng chết: Phản xạ kéo lại ngay khi góc lệch khỏi 0.0 độ */
 #define BALANCE_DEADBAND_RAMP_DEG       (0.20f)         /* Ngưỡng góc bù 100% Deadband: 0.20 độ giúp bơm đủ mô-men thắng ma sát tức thì */
 #define BALANCE_MOTOR_DEADBAND_TICKS    ((int16_t)220)  /* Mức bù Deadband: 220 ticks (22% PWM) thắng sụt áp 2V L298N & ma sát JGB37 */
-#define BALANCE_MOTOR_CMD_MAX           ((int16_t)850)  /* Nâng trần công suất tối đa lên 85% (850/1000) đảm bảo lực giật kéo mạnh */
+#define BALANCE_MOTOR_CMD_MAX           ((int16_t)1000) /* Full PWM: 100% duty cycle, giới hạn lệnh trong [-1000, 1000] */
 #define BALANCE_SLEW_RATE_ENABLE        (0U)            /* 0U: Bỏ bộ lọc dốc xung để phản xạ bước nhảy tức thì; 1U: Bật Slew Rate */
 #define BALANCE_SLEW_RATE_MAX_TICKS     ((int16_t)250)  /* Gia tốc tối đa nếu bật Slew Rate (250 ticks / 5ms) */
 #define BALANCE_PITCH_ZERO_OFFSET_DEG   (0.0f)          /* Điểm cân bằng cơ khí (Mechanical zero-point offset) */
@@ -135,7 +135,7 @@ typedef struct
     int16_t motor_cmd_right;    /*!< Scaled output for L298N driver [-1000, 1000] */
 
     /* Safety & Scheduler States */
-    bool    is_emergency_stop;  /*!< True if robot has fallen down (|pitch| > 45 deg) */
+    bool    is_emergency_stop;  /*!< True if robot has fallen down (|pitch| > 60 deg) */
     uint8_t outer_loop_divider; /*!< Cycle counter for outer loop decimation (1 to 10) */
 } BalanceState_t;
 
@@ -213,7 +213,7 @@ void BalanceController_ResetIntegrals(BalanceController_t *ctrl);
  *         Hàm này tự động quản lý:
  *         - Bộ chia tần 10:1 kích hoạt Outer Loop (Speed PI) ở 20Hz
  *         - Inner Loop (Balance PD) ở 200Hz
- *         - Motor Mixing và Safety Fall-Down Cut-Off (|pitch| > 45 độ)
+ *         - Motor Mixing và Safety Fall-Down Cut-Off (|pitch| > 60 độ)
  * @param  ctrl: Con trỏ tới cấu trúc BalanceController_t.
  * @param  pitch_angle: Góc nghiêng sau lọc (MPU Complementary Filter) (deg).
  * @param  gyro_pitch_rate: Vận tốc góc quanh trục nghiêng từ Gyroscope (deg/s, đã trừ bias tĩnh).

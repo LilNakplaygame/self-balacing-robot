@@ -186,9 +186,9 @@ int main(void)
   {
     Error_Handler();
   }
-  /* Đảo cực tính 2 bánh để chuyển từ 'đạp xe ngã' thành 'chạy đón đầu kéo xe thăng bằng' */
-  Motor_SetInverted(MOTOR_1, false);
-  Motor_SetInverted(MOTOR_2, true);
+  /* Đảo chiều cả hai động cơ so với cấu hình trước. */
+  Motor_SetInverted(MOTOR_1, true);
+  Motor_SetInverted(MOTOR_2, false);
   Motor_SetSpeedBoth(0, 0);
 
   /* Đồng bộ Encoder: Đảo dấu để khi xe chạy tiến thì cả 2 encoder cùng đếm dương */
@@ -1172,6 +1172,33 @@ static void StartTelemetryTask(void *argument)
                          (long)(speed_r / 10), (long)labs((long)(speed_r % 10)),
                          cmd_c);
       if (len > 0)
+      {
+        HAL_UART_Transmit(&huart1, (uint8_t *)telem, (uint16_t)len, 20);
+      }
+
+      /* Diagnostic accelerometer packet; keep the existing $PID layout intact.
+       * $ACC,Time_ms,Ax_g,Ay_g,Az_g,Pitch_accel_deg
+       * Ax/Ay/Az use the same sensor axes as the Fusion input, after MPU DLPF.
+       */
+      float ax, ay, az;
+      taskENTER_CRITICAL();
+      ax = mpu9250.accel_g[0];
+      ay = mpu9250.accel_g[1];
+      az = mpu9250.accel_g[2];
+      taskEXIT_CRITICAL();
+#if (defined(FUSION_BALANCE_AXIS_PITCH_Y) && (FUSION_BALANCE_AXIS_PITCH_Y == 1U))
+      float accel_pitch = atan2f(-ax, sqrtf(ay * ay + az * az)) * RAD_TO_DEG;
+#else
+      float accel_pitch = atan2f(ay, az) * RAD_TO_DEG;
+#endif
+      char ax_text[16], ay_text[16], az_text[16], pitch_text[16];
+      Format_Float3(ax_text, sizeof(ax_text), ax);
+      Format_Float3(ay_text, sizeof(ay_text), ay);
+      Format_Float3(az_text, sizeof(az_text), az);
+      Format_Float3(pitch_text, sizeof(pitch_text), accel_pitch);
+      len = snprintf(telem, sizeof(telem), "$ACC,%lu,%s,%s,%s,%s\r\n",
+                     (unsigned long)now_ms, ax_text, ay_text, az_text, pitch_text);
+      if ((len > 0) && ((size_t)len < sizeof(telem)))
       {
         HAL_UART_Transmit(&huart1, (uint8_t *)telem, (uint16_t)len, 20);
       }

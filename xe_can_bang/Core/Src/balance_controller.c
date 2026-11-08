@@ -46,9 +46,9 @@ void BalanceController_Init(BalanceController_t *ctrl)
     }
 
     /* 1. Tham số mặc định cho Vòng trong (Balance PD Loop - 200Hz) */
-    ctrl->inner_params.Kp           = 8.0f;  /* Kp = 8.0f: Đủ mô-men kéo khi nghiêng, kết hợp bù ma sát L298N */
-    ctrl->inner_params.Ki           = 0.0f;  /* Khâu tích phân = 0 trong giai đoạn đầu */
-    ctrl->inner_params.Kd           = 0.26f; /* Kd = 0.26f: Tăng lực hãm vi phân để dập dao động quán tính khi qua 0 */
+    ctrl->inner_params.Kp           = 25.0f; /* Hệ số mặc định khi khởi động */
+    ctrl->inner_params.Ki           = 0.0f;
+    ctrl->inner_params.Kd           = 1.3f;
     ctrl->inner_params.integral_min = BALANCE_INNER_INTEGRAL_MIN;
     ctrl->inner_params.integral_max = BALANCE_INNER_INTEGRAL_MAX;
 
@@ -199,7 +199,7 @@ void BalanceController_Step(BalanceController_t *ctrl,
     ctrl->state.pitch_angle     = pitch_angle;
     ctrl->state.gyro_pitch_rate = gyro_pitch_rate;
 
-    /* 1. Cờ an toàn ngã xe (Fall-Down Cut-Off Check: |pitch| > 45 độ) */
+    /* 1. Cờ an toàn ngã xe (Fall-Down Cut-Off Check: |pitch| > 60 độ) */
     if (fabsf(ctrl->state.pitch_angle) > BALANCE_FALL_LIMIT_DEG)
     {
         ctrl->state.is_emergency_stop = true;
@@ -344,7 +344,7 @@ void BalanceController_Step(BalanceController_t *ctrl,
         target_cmd_right = raw_cmd_right - dynamic_deadband;
     }
 
-    /* 6. Giới hạn công suất tối đa (Power Cap: ±650 ticks = 65% công suất) */
+    /* 6. Giới hạn lệnh theo BALANCE_MOTOR_CMD_MAX (±1000 ticks = 100% PWM) */
     if (target_cmd_left > BALANCE_MOTOR_CMD_MAX)
     {
         target_cmd_left = BALANCE_MOTOR_CMD_MAX;

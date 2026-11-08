@@ -19,6 +19,11 @@ static void uart_rx_to_tcp_task(void *pvParameters)
 {
     (void)pvParameters;
     uint8_t buffer[BRIDGE_UART_BUF_SIZE];
+    TickType_t last_report = xTaskGetTickCount();
+    unsigned long rx_bytes = 0;
+    unsigned long tx_bytes = 0;
+    unsigned long rx_errors = 0;
+    bool sample_logged = false;
 
     ESP_LOGI(TAG, "UART -> TCP Bridge Task started.");
 
@@ -29,12 +34,38 @@ static void uart_rx_to_tcp_task(void *pvParameters)
         if (len > 0)
         {
             buffer[len] = '\0';
+            rx_bytes += (unsigned long)len;
+            if (!sample_logged)
+            {
+                ESP_LOGI(TAG, "UART RX sample (%d bytes): %.*s", len,
+                         len < 96 ? len : 96, (const char *)buffer);
+                sample_logged = true;
+            }
 
             /* Nếu TCP socket đang kết nối, gửi dữ liệu lên PC */
             if (tcp_client_is_connected())
             {
-                tcp_client_send(buffer, (size_t)len);
+                int sent = tcp_client_send(buffer, (size_t)len);
+                if (sent > 0)
+                {
+                    tx_bytes += (unsigned long)sent;
+                }
             }
+        }
+        else if (len < 0)
+        {
+            rx_errors++;
+        }
+
+        TickType_t now = xTaskGetTickCount();
+        if ((TickType_t)(now - last_report) >= pdMS_TO_TICKS(5000))
+        {
+            ESP_LOGI(TAG, "Bridge last 5s: UART_RX=%lu bytes, TCP_TX=%lu bytes, UART_errors=%lu, TCP=%s",
+                     rx_bytes, tx_bytes, rx_errors,
+                     tcp_client_is_connected() ? "connected" : "disconnected");
+            rx_bytes = tx_bytes = rx_errors = 0;
+            sample_logged = false;
+            last_report = now;
         }
     }
 }

@@ -325,7 +325,7 @@ class XeCanBangDashboard:
         inner_box.pack(fill=tk.X, pady=4)
 
         # Kp
-        self.var_in_kp = tk.DoubleVar(value=6.5)
+        self.var_in_kp = tk.DoubleVar(value=25.0)
         self._create_slider_spinbox(inner_box, "Kp (Góc):", self.var_in_kp, 0.0, 30.0, 0.1, 0)
 
         # Ki
@@ -333,7 +333,7 @@ class XeCanBangDashboard:
         self._create_slider_spinbox(inner_box, "Ki (Góc):", self.var_in_ki, 0.0, 5.0, 0.01, 1)
 
         # Kd
-        self.var_in_kd = tk.DoubleVar(value=0.20)
+        self.var_in_kd = tk.DoubleVar(value=1.3)
         self._create_slider_spinbox(inner_box, "Kd (Gyro):", self.var_in_kd, 0.0, 1.5, 0.01, 2)
 
         # Điểm 0 cơ khí (Zero Offset)
